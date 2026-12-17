@@ -83,7 +83,11 @@ struct WebEditor: NSViewRepresentable {
                 if let vimrc = try? String(contentsOf: rc, encoding: .utf8) { opts["vimrc"] = vimrc }
                 // Memory benchmark: `open -n -a VimMarkdown.app file.md --args -VMDMemTest 300`.
                 let memtest = UserDefaults.standard.integer(forKey: "VMDMemTest")
-                if memtest > 0 { opts["memtest"] = memtest }
+                // Only ever for scratch files in /tmp, so the benchmark can't type into real documents.
+                if memtest > 0, let path = parent.fileURL?.resolvingSymlinksInPath().path,
+                   path.hasPrefix("/tmp/") || path.hasPrefix("/private/tmp/") {
+                    opts["memtest"] = memtest
+                }
                 lastText = parent.text
                 controller.call("init", opts)
                 // Give the editor keyboard focus.
