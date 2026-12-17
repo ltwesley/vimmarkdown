@@ -12,7 +12,18 @@ final class EditorController: ObservableObject {
     var isReady = false
 
     @Published var layout: EditorLayout {
-        didSet { defaults.set(layout.rawValue, forKey: "layout"); call("setLayout", layout.rawValue) }
+        didSet {
+            if rememberLayout { defaults.set(layout.rawValue, forKey: "layout") }
+            call("setLayout", layout.rawValue)
+        }
+    }
+    private var rememberLayout = true
+
+    /// Changes this window's layout, optionally without making it the default for new windows.
+    func useLayout(_ newLayout: EditorLayout, remember: Bool) {
+        rememberLayout = remember
+        layout = newLayout
+        rememberLayout = true
     }
     @Published var vimEnabled: Bool {
         didSet { defaults.set(vimEnabled, forKey: "vimEnabled"); call("setVim", vimEnabled) }

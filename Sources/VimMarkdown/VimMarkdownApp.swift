@@ -32,7 +32,17 @@ extension UTType {
 
 /// A plain UTF-8 text document. Markdown is the default type for new files.
 struct TextDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.markdownText, .plainText, .sourceCode, .json, .yaml] }
+    // Any text file: Markdown, plain text, source code, scripts, HTML, CSS, JSON, YAML, XML…
+    // plus files macOS has no type for (Dockerfile, .zshrc, …), which are checked for text.
+    static var readableContentTypes: [UTType] { [.markdownText, .text, .sourceCode, .json, .yaml, .data] }
+
+    static let markdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mdx"]
+
+    /// New documents and Markdown files get the Markdown preview; other files are code or plain text.
+    static func isMarkdown(_ url: URL?) -> Bool {
+        guard let url else { return true }
+        return markdownExtensions.contains(url.pathExtension.lowercased())
+    }
 
     var text: String
 
@@ -42,6 +52,8 @@ struct TextDocument: FileDocument {
         guard let data = configuration.file.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
+        // Refuse binary files (images, archives, …) that come in as generic data.
+        if data.prefix(8192).contains(0) { throw CocoaError(.fileReadCorruptFile) }
         text = String(decoding: data, as: UTF8.self)
     }
 

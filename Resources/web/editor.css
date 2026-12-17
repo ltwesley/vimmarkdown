@@ -96,3 +96,6 @@ body[data-layout="preview"] #editor, body[data-layout="preview"] #divider { disp
   .hljs-meta, .hljs-symbol { color: #56b6c2; }
   .hljs-deletion { color: #e06c75; }
 }
+
+/* Code files in the preview */
+#preview pre.code-file { margin: 0; font-size: calc(var(--font-size) - 1px); }

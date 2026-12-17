@@ -26,6 +26,7 @@ struct WebEditor: NSViewRepresentable {
         controller.webView = webView
         context.coordinator.lastText = text
         context.coordinator.lastBase = baseURLString
+        context.coordinator.lastName = fileURL?.lastPathComponent
 
         if let page = Bundle.main.url(forResource: "editor", withExtension: "html", subdirectory: "web") {
             // Read access to the whole disk lets the preview show images next to the document.
@@ -49,6 +50,11 @@ struct WebEditor: NSViewRepresentable {
             c.lastBase = base
             controller.call("setBaseURL", base.map { $0 as Any } ?? NSNull())
         }
+        let name = fileURL?.lastPathComponent
+        if name != c.lastName {
+            c.lastName = name
+            controller.call("setFileName", name ?? "")
+        }
     }
 
     var baseURLString: String? {
@@ -59,6 +65,7 @@ struct WebEditor: NSViewRepresentable {
         var parent: WebEditor
         var lastText = ""
         var lastBase: String?
+        var lastName: String?
 
         init(_ parent: WebEditor) { self.parent = parent }
 
@@ -78,6 +85,12 @@ struct WebEditor: NSViewRepresentable {
                     "split": controller.split,
                 ]
                 if let base = parent.baseURLString { opts["baseURL"] = base }
+                if let name = parent.fileURL?.lastPathComponent { opts["fileName"] = name }
+                // Code and plain-text files open without the Markdown preview (⌘2 still shows it).
+                if !TextDocument.isMarkdown(parent.fileURL), controller.layout == .split {
+                    controller.useLayout(.editor, remember: false)
+                    opts["layout"] = EditorLayout.editor.rawValue
+                }
                 // Optional startup ex commands, like a .vimrc (set ic, nnoremap ..., etc.).
                 let rc = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".vimmarkdownrc")
                 if let vimrc = try? String(contentsOf: rc, encoding: .utf8) { opts["vimrc"] = vimrc }

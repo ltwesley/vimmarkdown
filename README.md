@@ -11,6 +11,10 @@ A native macOS text editor with Vim keybindings and a live Markdown preview.
 
 Help ▸ VimMarkdown Help (`⌘?`) opens a searchable guide (`Resources/web/help.html`). In the editor, `:help` opens it, and `:help topic` jumps to a topic such as `tabs`, `search`, `regex`, `vimrc` or `ex`. Any other word fills in the help search box.
 
+## Code files
+
+Files that aren't Markdown are highlighted by language, picked from the file name, extension or `#!` line (shell, Python, HTML, CSS, JavaScript, TypeScript, JSON, YAML, Swift, Go, Rust, Ruby, SQL, Dockerfile and about 100 more). The language shows in the status bar, and `:set ft=python` changes it (`:set ft=text` turns highlighting off). Code files open in the editor-only layout; ⌘2 shows a highlighted view beside the editor.
+
 ## Vim search and substitute
 
 Search (`/`, `?`, `*`, `#`, `gn`), `:s` and `:g` use **Vim's regex syntax**, not JavaScript's:

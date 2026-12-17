@@ -64,6 +64,7 @@ tr.hit td, li.hit { background: var(--hit); }
   <a href="#layout">Editor and preview</a>
   <a href="#preview">Markdown preview</a>
   <a href="#tabs">Tabs and files</a>
+  <a href="#code-files">Code files</a>
   <a href="#shortcuts">Mac shortcuts</a>
   <div class="group">Vim</div>
   <a href="#modes">Modes</a>
@@ -89,7 +90,7 @@ tr.hit td, li.hit { background: var(--hit); }
 <section id="getting-started">
 <h2>Getting started</h2>
 <ul>
-  <li>Open a file with <kbd>⌘O</kbd>, by dragging it onto the app, or with <code>:e file</code>. Markdown, text, source code, JSON and YAML files all work.</li>
+  <li>Open a file with <kbd>⌘O</kbd>, by dragging it onto the app, or with <code>:e file</code>. Any text file works: Markdown, plain text, shell scripts, Python, HTML, CSS, JavaScript, JSON, YAML and other code. See <a href="#code-files">Code files</a>.</li>
   <li>The editor starts in Vim <b>normal mode</b>. Press <kbd>i</kbd> to type, and <kbd>Esc</kbd> to go back to normal mode. The current mode is shown at the bottom left.</li>
   <li>Save with <code>:w</code> or <kbd>⌘S</kbd>. <code>:wq</code> saves and closes, and <code>:q!</code> closes without saving.</li>
   <li>Not a Vim user? Turn Vim keys off with the keyboard button in the toolbar or <kbd>⇧⌘V</kbd>. The editor then works like an ordinary Mac text editor.</li>
@@ -137,6 +138,24 @@ tr.hit td, li.hit { background: var(--hit); }
   <tr><td><code>:tabc</code> / <code>:tabc!</code></td><td>Close the tab (<code>!</code> discards unsaved changes)</td></tr>
   <tr><td><kbd>⇧⌘]</kbd> / <kbd>⇧⌘[</kbd></td><td>Next / previous tab</td></tr>
   <tr><td>Drag a tab out of the tab bar</td><td>Move it to its own window</td></tr>
+</table>
+</section>
+
+<section id="code-files">
+<h2>Code files</h2>
+<p>Files that aren't Markdown are highlighted by their language. The language shows in the status bar, and the file opens in the editor-only layout. Press <kbd>⌘2</kbd> to see a highlighted read-only view beside it.</p>
+<ul>
+  <li>The language comes from the file name or extension, for example <code>.sh</code>, <code>.zsh</code>, <code>.py</code>, <code>.html</code>, <code>.css</code>, <code>.js</code>, <code>.ts</code>, <code>.json</code>, <code>.yaml</code>, <code>.swift</code>, <code>.go</code>, <code>.rs</code>, <code>.rb</code>, <code>.sql</code>, <code>Dockerfile</code> and many more.</li>
+  <li>Files with no extension are checked for a <code>#!</code> line, so <code>#!/bin/zsh</code> or <code>#!/usr/bin/env python3</code> work. Dotfiles such as <code>.zshrc</code>, <code>.bashrc</code> and <code>.profile</code> are treated as shell scripts.</li>
+  <li>Indentation follows the language: 4 spaces for Python, Java, C, Swift and Rust, a tab for Go, and 2 spaces for most others.</li>
+  <li>New untitled documents are Markdown. Saving one under a name like <code>script.py</code> switches it to that language.</li>
+  <li><code>.txt</code> and files with no recognised language are plain text.</li>
+</ul>
+<table>
+  <tr><th>Command</th><th>Action</th></tr>
+  <tr><td><code>:set ft=python</code></td><td>Highlight the file as another language. Use a language name or an extension, such as <code>sh</code>, <code>js</code>, <code>html</code>, <code>css</code> or <code>md</code>.</td></tr>
+  <tr><td><code>:set ft=text</code></td><td>Turn highlighting off</td></tr>
+  <tr><td><code>:set ft?</code></td><td>Show the current language</td></tr>
 </table>
 </section>
 
@@ -371,6 +390,7 @@ tr.hit td, li.hit { background: var(--hit); }
   <tr><td><code>ignorecase</code> (<code>ic</code>)</td><td>Searches ignore case. Off by default.</td></tr>
   <tr><td><code>smartcase</code> (<code>scs</code>)</td><td>With <code>ic</code> on, a capital letter in the pattern makes the search match case.</td></tr>
   <tr><td><code>textwidth</code> (<code>tw</code>)</td><td>Line width for <kbd>gq</kbd>. Default 80.</td></tr>
+  <tr><td><code>filetype</code> (<code>ft</code>)</td><td>The language used for highlighting. See <a href="#code-files">Code files</a>.</td></tr>
 </table>
 </section>
 
@@ -391,6 +411,10 @@ nnoremap k gk</pre>
 
 <section id="whats-new">
 <h2>What's new</h2>
+<h3>Next version</h3>
+<ul>
+  <li>Syntax highlighting for code files (shell, Python, HTML, CSS, JavaScript and many more), picked from the file name or <code>#!</code> line, with <code>:set ft=…</code> to change it. Any text file can now be opened.</li>
+</ul>
 <h3>Version 1.2</h3>
 <ul>
   <li>Uses 15–40% less memory. The preview updates only the parts you changed, and background tabs release their preview until you come back to them.</li>
@@ -435,6 +459,7 @@ nnoremap k gk</pre>
     "": "getting-started", start: "getting-started", intro: "getting-started",
     preview: "preview", markdown: "preview", layout: "layout", split: "layout",
     tab: "tabs", tabs: "tabs", files: "tabs", file: "tabs", open: "tabs",
+    code: "code-files", "code-files": "code-files", ft: "code-files", filetype: "code-files", syntax: "code-files", language: "code-files", highlighting: "code-files",
     keys: "shortcuts", shortcuts: "shortcuts", mac: "shortcuts",
     mode: "modes", modes: "modes", insert: "modes",
     motion: "motions", motions: "motions", move: "motions", movement: "motions",

@@ -11,7 +11,7 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
 import {
   syntaxHighlighting, defaultHighlightStyle, bracketMatching, indentOnInput,
-  foldGutter, foldKeymap
+  foldGutter, foldKeymap, indentUnit, LanguageDescription
 } from "@codemirror/language";
 import { searchKeymap, highlightSelectionMatches } from "@codemirror/search";
 import { oneDark } from "@codemirror/theme-one-dark";
@@ -39,6 +39,7 @@ const statusMode = $("status-mode");
 const statusMsg = $("status-msg");
 const statusPos = $("status-pos");
 const statusWords = $("status-words");
+const statusLang = $("status-lang");
 
 let baseURL = null;          // directory of the open file, for relative images
 let suppressChange = false;  // true while the shell pushes text in
@@ -46,6 +47,8 @@ let vimOn = true;
 let layout = "split";
 
 const vimCompartment = new Compartment();
+const langCompartment = new Compartment();
+const indentCompartment = new Compartment();
 const themeCompartment = new Compartment();
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -87,6 +90,7 @@ function renderPreview() {
   // Hidden tabs and the editor-only layout skip rendering until the preview is seen again.
   if (layout === "editor" || document.hidden) { previewDirty = true; return; }
   previewDirty = false;
+  if (!isMarkdown) { blocks = []; previewEl.innerHTML = codePreviewHTML(view.state.doc.toString()); return; }
   patchPreview(view.state.doc.toString());
   syncPreviewScroll();
 }
@@ -172,6 +176,115 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+// ---------- languages ----------
+// Markdown files (and new, untitled documents) get Markdown highlighting and the Markdown
+// preview. Other files are highlighted by their language, picked from the file name, its
+// extension or a #! line; `:set ft=python` (or any language name or extension) changes it.
+const markdownSupport = markdown({ base: markdownLanguage, codeLanguages: languages });
+let currentLang = "Markdown";     // a @codemirror/language-data name, or null for plain text
+let isMarkdown = true;
+let langSupport = markdownSupport;
+let fileName = "";
+let langToken = 0;
+
+// Names language-data doesn't know, or gets wrong for everyday files.
+const SPECIAL_NAMES = {
+  ".bashrc": "Shell", ".bash_profile": "Shell", ".bash_login": "Shell", ".bash_logout": "Shell",
+  ".bash_aliases": "Shell", ".profile": "Shell", ".zshrc": "Shell", ".zprofile": "Shell",
+  ".zshenv": "Shell", ".zlogin": "Shell", ".zlogout": "Shell", ".envrc": "Shell", ".kshrc": "Shell",
+  ".env": "Properties files", ".gitconfig": "Properties files", ".editorconfig": "Properties files",
+  ".npmrc": "Properties files", ".gitattributes": "Properties files", ".gitignore": null,
+  "Brewfile": "Ruby", "Podfile": "Ruby", "Vagrantfile": "Ruby", "Containerfile": "Dockerfile",
+};
+const SPECIAL_EXTS = {
+  zsh: "Shell", command: "Shell", fish: "Shell", txt: null, text: null, log: null,
+  mdown: "Markdown", mdx: "Markdown", jsonc: "JSON", json5: "JSON", webmanifest: "JSON",
+  plist: "XML", entitlements: "XML", xcconfig: "Properties files", conf: "Properties files",
+  env: "Properties files", dockerfile: "Dockerfile", h: "C", m: "Objective-C",
+};
+const SHEBANG = {
+  sh: "Shell", bash: "Shell", zsh: "Shell", ksh: "Shell", dash: "Shell", fish: "Shell",
+  python: "Python", node: "JavaScript", deno: "TypeScript", bun: "JavaScript", ruby: "Ruby",
+  perl: "Perl", php: "PHP", lua: "Lua", rscript: "R", swift: "Swift", tclsh: "Tcl",
+};
+// Short names for :set ft=… that aren't a language's name, alias or extension.
+const FT_NAMES = { sh: "Shell", bash: "Shell", zsh: "Shell", shell: "Shell", md: "Markdown",
+  text: null, txt: null, plain: null, none: null, "": null, js: "JavaScript", ts: "TypeScript",
+  py: "Python", html: "HTML", css: "CSS", yml: "YAML", rb: "Ruby", c: "C", cpp: "C++",
+  objc: "Objective-C", docker: "Dockerfile", ini: "Properties files", vim: null };
+
+function detectLanguage(name, text) {
+  if (!name) return "Markdown";
+  const base = name.split("/").pop();
+  if (base in SPECIAL_NAMES) return SPECIAL_NAMES[base];
+  const dot = base.lastIndexOf(".");
+  const ext = dot > 0 ? base.slice(dot + 1).toLowerCase() : "";
+  if (ext in SPECIAL_EXTS) return SPECIAL_EXTS[ext];
+  const found = LanguageDescription.matchFilename(languages, base);
+  if (found) return found.name;
+  const bang = /^#!\s*(?:\S*\/)?(?:env\s+(?:-\S+\s+)*)?([A-Za-z_+-]+)/.exec(text.slice(0, 200));
+  if (bang) {
+    const prog = bang[1].toLowerCase();
+    if (prog in SHEBANG) return SHEBANG[prog];
+  }
+  return null;
+}
+function findLanguage(name) {
+  if (name === null || name === undefined) return null;
+  const v = String(name).trim().toLowerCase();
+  if (v in FT_NAMES) return FT_NAMES[v];
+  const d = languages.find((l) => l.name.toLowerCase() === v || l.alias.includes(v) || l.extensions.includes(v));
+  return d ? d.name : undefined;
+}
+function indentFor(name) {
+  if (name === "Go" || name === "Properties files") return "\t";
+  return ["Python", "Java", "C", "C++", "C#", "Rust", "Swift", "PHP", "Kotlin", "Scala", "Objective-C",
+          "Objective-C++", "Dart", "Perl", "Cython"].includes(name) ? "    " : "  ";
+}
+function showLanguage() {
+  statusLang.textContent = currentLang || "Plain Text";
+}
+// Switches the editor to a language by its language-data name (null = plain text).
+function setLanguage(name) {
+  const token = ++langToken;
+  const apply = (support, langName) => {
+    if (token !== langToken) return;
+    currentLang = langName;
+    isMarkdown = langName === "Markdown";
+    langSupport = support;
+    view.dispatch({ effects: [langCompartment.reconfigure(support), indentCompartment.reconfigure(indentUnit.of(indentFor(langName)))] });
+    showLanguage();
+    clearPreview();
+    renderPreview();
+  };
+  if (name === "Markdown") return apply(markdownSupport, "Markdown");
+  const desc = name && languages.find((l) => l.name === name);
+  if (!desc) return apply([], null);
+  if (desc.support) return apply(desc.support, desc.name);
+  desc.load().then((support) => apply(support, desc.name),
+    (e) => { post({ type: "log", message: "could not load " + desc.name + ": " + e }); apply([], null); });
+}
+Vim.defineOption("filetype", undefined, "string", ["ft"], (value, cm) => {
+  if (value === undefined) return currentLang ? currentLang.toLowerCase().replace(/ /g, "") : "";
+  if (!cm) return;
+  const lang = findLanguage(value);
+  if (lang === undefined) { flash("E: unknown filetype: " + value); return; }
+  setLanguage(lang);
+});
+
+// Highlight.js names for the preview of code files.
+const HLJS_NAMES = { Shell: "bash", "C++": "cpp", "C#": "csharp", HTML: "xml", XML: "xml", JSX: "javascript",
+  TSX: "typescript", "Properties files": "ini", "Objective-C": "objectivec", Dockerfile: "dockerfile" };
+function codePreviewHTML(text) {
+  const name = currentLang && (HLJS_NAMES[currentLang] || currentLang.toLowerCase());
+  let body;
+  if (name && hljs.getLanguage(name)) {
+    try { body = hljs.highlight(text, { language: name, ignoreIllegals: true }).value; } catch (_) {}
+  }
+  if (body === undefined) body = md.utils.escapeHtml(text);
+  return `<pre class="code-file"><code class="hljs">${body}</code></pre>`;
+}
+
 // ---------- editor ----------
 function themeFor(dark) { return dark ? oneDark : []; }
 
@@ -212,7 +325,8 @@ const extensions = () => [
       highlightActiveLine(),
       highlightSelectionMatches(),
       EditorView.lineWrapping,
-      markdown({ base: markdownLanguage, codeLanguages: languages }),
+      langCompartment.of(langSupport),
+      indentCompartment.of(indentUnit.of(indentFor(currentLang))),
       keymap.of([...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
       themeCompartment.of(themeFor(darkQuery.matches)),
       updateListener
@@ -499,6 +613,9 @@ window.editorAPI = {
     if (opts.split) $("main").style.setProperty("--split", opts.split);
     this.setLayout(opts.layout || "split");
     this.setVim(opts.vim !== false);
+    fileName = opts.fileName || "";
+    const lang = detectLanguage(fileName, opts.text || "");
+    if (lang !== currentLang) setLanguage(lang);
     this.setText(opts.text || "", true);
     view.focus();
     if (opts.memtest > 0) memtest(opts.memtest);
@@ -516,6 +633,14 @@ window.editorAPI = {
   },
   getText() { return view.state.doc.toString(); },
   setBaseURL(url) { baseURL = url; renderPreview(); },
+  // The document was saved under a new name (for example an untitled file saved as x.py).
+  setFileName(name) {
+    if ((name || "") === fileName) return;
+    fileName = name || "";
+    const lang = detectLanguage(fileName, view.state.doc.toString());
+    if (lang !== currentLang) setLanguage(lang);
+  },
+  language() { return currentLang; },
   setLayout(l) {
     layout = l;
     document.body.dataset.layout = l;
@@ -550,6 +675,7 @@ window.__vmdTest = {
 
 attachVimListeners();
 setMode("normal");
+showLanguage();
 updatePosition();
 updateWordCount();
 post({ type: "ready" });

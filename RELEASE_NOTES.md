@@ -1,5 +1,15 @@
 # VimMarkdown release notes
 
+## Next version (not released yet)
+
+### New
+
+- **Syntax highlighting for code files.** Shell scripts, Python, HTML, CSS, JavaScript, TypeScript, JSON, YAML, Swift, Go, Rust, Ruby, SQL, Dockerfiles and about 100 other languages are highlighted. The language comes from the file name or extension, or from the `#!` line for files with no extension. Dotfiles like `.zshrc` count as shell scripts. The status bar shows the language.
+- `:set ft=python` (or any language name or extension) changes the language; `:set ft=text` turns highlighting off; `:set ft?` shows it.
+- Indentation follows the language (4 spaces for Python, a tab for Go, 2 spaces for most others).
+- Any text file can be opened, including files with no extension such as `Dockerfile`. Binary files are refused.
+- Code and plain-text files open in the editor-only layout. ⌘2 shows a highlighted view of the code beside the editor.
+
 ## 1.2 (December 17, 2026)
 
 ### Improved

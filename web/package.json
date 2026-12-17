@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/vim.test.mjs"
+    "test": "node test/vim.test.mjs && node test/lang.test.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6",
