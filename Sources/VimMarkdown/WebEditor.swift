@@ -1,6 +1,9 @@
 import AppKit
 import SwiftUI
 import WebKit
+import os
+
+let vmdLog = Logger(subsystem: "local.vimmarkdown.app", category: "editor")
 
 /// Hosts the CodeMirror/Vim editor page and keeps it in sync with the document text.
 struct WebEditor: NSViewRepresentable {
@@ -65,6 +68,7 @@ struct WebEditor: NSViewRepresentable {
             guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
             switch type {
             case "ready":
+                vmdLog.notice("editor ready")
                 controller.isReady = true
                 var opts: [String: Any] = [
                     "text": parent.text,
@@ -77,6 +81,9 @@ struct WebEditor: NSViewRepresentable {
                 // Optional startup ex commands, like a .vimrc (set ic, nnoremap ..., etc.).
                 let rc = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".vimmarkdownrc")
                 if let vimrc = try? String(contentsOf: rc, encoding: .utf8) { opts["vimrc"] = vimrc }
+                // Memory benchmark: `open -n -a VimMarkdown.app file.md --args -VMDMemTest 300`.
+                let memtest = UserDefaults.standard.integer(forKey: "VMDMemTest")
+                if memtest > 0 { opts["memtest"] = memtest }
                 lastText = parent.text
                 controller.call("init", opts)
                 // Give the editor keyboard focus.
@@ -102,6 +109,14 @@ struct WebEditor: NSViewRepresentable {
                 if let value = body["value"] as? String, !value.isEmpty { controller.split = value }
             case "help":
                 HelpWindowController.shared.show(topic: body["topic"] as? String)
+            case "log":
+                let text = body["message"] as? String ?? ""
+                if body["memtest"] as? Bool == true {
+                    let doc = controller.webView?.window.flatMap { NSDocumentController.shared.document(for: $0) }
+                    vmdLog.notice("\(text, privacy: .public); edited=\(doc?.isDocumentEdited ?? false, privacy: .public) undo=\(doc?.undoManager?.canUndo ?? false, privacy: .public)")
+                } else {
+                    vmdLog.notice("page: \(text, privacy: .public)")
+                }
             case "openURL":
                 if let s = body["url"] as? String, let url = URL(string: s) { NSWorkspace.shared.open(url) }
             default:

@@ -27,6 +27,10 @@ function post(msg) {
   else console.log("[bridge]", JSON.stringify(msg).slice(0, 200));
 }
 
+// Report page errors to the app's log (Console.app, subsystem local.vimmarkdown.app).
+window.addEventListener("error", (e) => post({ type: "log", message: "error: " + e.message }));
+window.addEventListener("unhandledrejection", (e) => post({ type: "log", message: "rejection: " + (e.reason && e.reason.message || e.reason) }));
+
 // ---------- state ----------
 const $ = (id) => document.getElementById(id);
 const editorHost = $("editor");
@@ -370,6 +374,29 @@ function runVimrc(text) {
   }
 }
 
+// ---------- memory benchmark (launch with: --args -VMDMemTest <characters>) ----------
+// Types <characters> characters in the middle of the document like a person would, with a
+// short pause after each word (so the preview re-renders and the text is sent to the app),
+// then reports to the app's log.
+function memtest(n) {
+  const words = "the quick brown fox jumps over the lazy dog and keeps on typing ".split(" ");
+  const line = view.state.doc.line(Math.max(1, Math.floor(view.state.doc.lines / 2)));
+  let pos = line.to, typed = 0, w = 0;
+  view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
+  const word = () => {
+    if (typed >= n) { post({ type: "log", message: "memtest done: " + n + " characters", memtest: true }); return; }
+    const text = words[w++ % words.length] + " ";
+    for (const ch of text) {
+      view.dispatch({ changes: { from: pos, insert: ch }, selection: { anchor: pos + 1 } });
+      pos++; typed++;
+    }
+    if (changeTimer) flushChange();   // what a pause in typing triggers
+    renderPreview();
+    setTimeout(word, 20);
+  };
+  word();
+}
+
 // ---------- API for the native shell ----------
 window.editorAPI = {
   init(opts) {
@@ -381,6 +408,7 @@ window.editorAPI = {
     this.setVim(opts.vim !== false);
     this.setText(opts.text || "", true);
     view.focus();
+    if (opts.memtest > 0) memtest(opts.memtest);
   },
   setText(text, resetCursor) {
     if (text === view.state.doc.toString()) return;
