@@ -67,16 +67,6 @@ final class EditorController: ObservableObject {
         return NSDocumentController.shared.document(for: window)
     }
 
-    /// Removes the full-text undo copies SwiftUI registers on the document for each change.
-    func dropDocumentUndo() {
-        guard let doc = document, let undo = doc.undoManager, undo.canUndo || undo.canRedo else { return }
-        let wasEdited = doc.isDocumentEdited
-        undo.removeAllActions()
-        // Removing the undo steps also clears the unsaved-changes mark; put it back so the
-        // window still shows the edit, autosave runs and closing asks to save.
-        if wasEdited && !doc.isDocumentEdited { doc.updateChangeCount(.changeDone) }
-    }
-
     /// `:w` / `:wq` / `:x`
     func save(thenClose: Bool) {
         guard let doc = document else {
