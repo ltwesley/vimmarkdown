@@ -103,6 +103,18 @@ struct WebEditor: NSViewRepresentable {
                 }
                 lastText = parent.text
                 controller.call("init", opts)
+                // Like TextEdit: opening a file replaces the empty Untitled document that macOS
+                // makes at launch (or any untouched one), instead of leaving it as an extra tab.
+                if parent.fileURL != nil {
+                    DispatchQueue.main.async { [weak webView = controller.webView] in
+                        let own = webView?.window.flatMap { NSDocumentController.shared.document(for: $0) }
+                        for doc in NSDocumentController.shared.documents
+                        where doc !== own && doc.fileURL == nil && !doc.isDocumentEdited
+                            && !(doc.undoManager?.canUndo ?? false) {
+                            doc.close()
+                        }
+                    }
+                }
                 // Give the editor keyboard focus.
                 if let webView = controller.webView { webView.window?.makeFirstResponder(webView) }
             case "change":

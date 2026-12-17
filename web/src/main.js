@@ -19,6 +19,14 @@ import { vim, Vim, getCM } from "@replit/codemirror-vim";
 import MarkdownIt from "markdown-it";
 import taskLists from "markdown-it-task-lists";
 import hljs from "highlight.js/lib/common";
+import hljsDockerfile from "highlight.js/lib/languages/dockerfile";
+import hljsMakefile from "highlight.js/lib/languages/makefile";
+import hljsNginx from "highlight.js/lib/languages/nginx";
+import hljsPowershell from "highlight.js/lib/languages/powershell";
+hljs.registerLanguage("dockerfile", hljsDockerfile);
+hljs.registerLanguage("makefile", hljsMakefile);
+hljs.registerLanguage("nginx", hljsNginx);
+hljs.registerLanguage("powershell", hljsPowershell);
 
 // ---------- bridge ----------
 function post(msg) {
