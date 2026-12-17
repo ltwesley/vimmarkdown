@@ -1,5 +1,27 @@
 # VimMarkdown release notes
 
+## 1.2 (December 17, 2026)
+
+### Improved
+
+- **Uses less memory.** Measured on a Mac mini with a 2,760-line document (the app plus its web processes):
+
+  | | 1.1 | 1.2 |
+  |---|---|---|
+  | 1 tab | 175 MB | 149 MB |
+  | 5 tabs | 495 MB | 372 MB |
+  | After typing, then 20 s idle | 250–290 MB | 159–171 MB |
+
+- The preview updates in place. Only the parts of the document you changed are rebuilt, so images and highlighted code blocks aren't reloaded while you type.
+- Tabs in the background release their preview after 30 seconds, and so does the editor-only layout (⌘1). It comes back as soon as you look at it.
+- Closing the Help window frees its memory.
+- Images in the preview load only when they scroll into view.
+
+### For developers
+
+- `--args -VMDMemTest N` types N characters after a document opens and logs the result (subsystem `local.vimmarkdown.app`). It runs only for files in `/tmp`. Launch test copies with `-ApplePersistenceIgnoreState YES` so macOS doesn't reopen your own documents in them.
+- Page errors now go to the same log.
+
 ## 1.1 (December 16, 2026)
 
 ### Fixed
