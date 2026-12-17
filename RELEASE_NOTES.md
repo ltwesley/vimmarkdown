@@ -13,7 +13,7 @@
   | After typing, then 20 s idle | 250–290 MB | 159–171 MB |
 
 - The preview updates in place. Only the parts of the document you changed are rebuilt, so images and highlighted code blocks aren't reloaded while you type.
-- Tabs in the background release their preview after 30 seconds, and so does the editor-only layout (⌘1). It comes back as soon as you look at it.
+- Tabs in the background release their preview after 30 seconds, and the editor-only layout (⌘1) releases it right away. It comes back as soon as you look at it.
 - Closing the Help window frees its memory.
 - Images in the preview load only when they scroll into view.
 
