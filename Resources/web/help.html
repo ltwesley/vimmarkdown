@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimMarkdown Help</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1f2328; --muted: #656d76; --border: #d0d7de;
+  --code-bg: #f6f8fa; --link: #0969da; --side-bg: #f6f8fa; --hit: #fff8c5; --accent: #2da44e;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #282c34; --fg: #d7dae0; --muted: #8b949e; --border: #3b4048;
+    --code-bg: #21252b; --link: #61afef; --side-bg: #21252b; --hit: #4b4520; --accent: #98c379;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+  font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+body { display: flex; }
+nav { width: 230px; flex: none; height: 100%; overflow: auto; background: var(--side-bg);
+  border-right: 1px solid var(--border); padding: 14px 10px 30px; }
+nav input { width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg); color: var(--fg); font: inherit; margin-bottom: 10px; }
+nav input:focus { outline: 2px solid var(--link); outline-offset: -1px; }
+nav a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--fg); text-decoration: none; }
+nav a:hover { background: var(--border); }
+nav a.active { background: var(--link); color: #fff; }
+nav a.hidden { display: none; }
+nav .group { margin: 12px 8px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .04em; color: var(--muted); }
+main { flex: 1; min-width: 0; height: 100%; overflow: auto; padding: 22px 40px 60vh; }
+.content { max-width: 860px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+.lead { color: var(--muted); margin: 0 0 18px; }
+section { padding-top: 6px; }
+section.hidden { display: none; }
+h2 { font-size: 20px; border-bottom: 1px solid var(--border); padding-bottom: 5px; margin: 28px 0 12px; }
+h3 { font-size: 15px; margin: 20px 0 8px; }
+p, ul { margin: 0 0 12px; }
+li { margin: 3px 0; }
+a { color: var(--link); }
+code, kbd { font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; background: var(--code-bg);
+  border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
+  font: 12.5px/1.5 "SF Mono", Menlo, monospace; overflow: auto; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 14px; }
+th, td { text-align: left; vertical-align: top; padding: 5px 10px; border: 1px solid var(--border); }
+th { background: var(--code-bg); font-weight: 600; }
+td:first-child { width: 34%; }
+tr.hidden { display: none; }
+tr.hit td, li.hit { background: var(--hit); }
+.note { border-left: 3px solid var(--accent); background: var(--code-bg); padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 0 0 14px; }
+#empty { display: none; color: var(--muted); margin-top: 30px; }
+</style>
+</head>
+<body>
+<nav>
+  <input id="filter" type="search" placeholder="Search help" autocomplete="off" spellcheck="false">
+  <div class="group">Basics</div>
+  <a href="#getting-started">Getting started</a>
+  <a href="#layout">Editor and preview</a>
+  <a href="#preview">Markdown preview</a>
+  <a href="#tabs">Tabs and files</a>
+  <a href="#shortcuts">Mac shortcuts</a>
+  <div class="group">Vim</div>
+  <a href="#modes">Modes</a>
+  <a href="#motions">Moving around</a>
+  <a href="#editing">Editing</a>
+  <a href="#text-objects">Text objects</a>
+  <a href="#visual">Visual mode</a>
+  <a href="#registers">Registers and macros</a>
+  <a href="#marks">Marks and jumps</a>
+  <a href="#search">Search</a>
+  <a href="#substitute">Substitute and :g</a>
+  <a href="#ex">Ex commands</a>
+  <div class="group">Setup</div>
+  <a href="#vimrc">Startup file</a>
+  <a href="#whats-new">What's new</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+</nav>
+<main>
+<div class="content">
+<h1>VimMarkdown Help</h1>
+<p class="lead">A Mac text editor with Vim keys and a live Markdown preview. Type in the search box to filter this page, or run <code>:help</code> with a topic in the editor, for example <code>:help tabs</code>.</p>
+
+<section id="getting-started">
+<h2>Getting started</h2>
+<ul>
+  <li>Open a file with <kbd>⌘O</kbd>, by dragging it onto the app, or with <code>:e file</code>. Markdown, text, source code, JSON and YAML files all work.</li>
+  <li>The editor starts in Vim <b>normal mode</b>. Press <kbd>i</kbd> to type, and <kbd>Esc</kbd> to go back to normal mode. The current mode is shown at the bottom left.</li>
+  <li>Save with <code>:w</code> or <kbd>⌘S</kbd>. <code>:wq</code> saves and closes, and <code>:q!</code> closes without saving.</li>
+  <li>Not a Vim user? Turn Vim keys off with the keyboard button in the toolbar or <kbd>⇧⌘V</kbd>. The editor then works like an ordinary Mac text editor.</li>
+</ul>
+<div class="note">The status bar shows the cursor position (<code>Ln, Col</code>) and the word count. Vim messages and the <code>:</code> command line appear at the bottom of the editor.</div>
+</section>
+
+<section id="layout">
+<h2>Editor and preview</h2>
+<table>
+  <tr><th>Command</th><th>Action</th></tr>
+  <tr><td><kbd>⌘1</kbd></td><td>Editor only</td></tr>
+  <tr><td><kbd>⌘2</kbd></td><td>Editor and preview side by side</td></tr>
+  <tr><td><kbd>⌘3</kbd></td><td>Preview only</td></tr>
+  <tr><td><code>:preview</code> (<code>:prev</code>)</td><td>Switch between editor only and editor with preview</td></tr>
+  <tr><td>Drag the divider</td><td>Resize the editor and the preview</td></tr>
+  <tr><td><kbd>⌘=</kbd> / <kbd>⌘-</kbd> / <kbd>⌘0</kbd></td><td>Bigger, smaller or actual text size</td></tr>
+</table>
+<p>The layout, divider position, text size and Vim setting are remembered for the next time.</p>
+</section>
+
+<section id="preview">
+<h2>Markdown preview</h2>
+<ul>
+  <li>The preview uses GitHub-style Markdown: headings, lists, tables, task lists (<code>- [ ]</code> and <code>- [x]</code>), block quotes, inline HTML and autolinks.</li>
+  <li>Fenced code blocks get syntax highlighting. Name the language after the backticks, for example <code>```swift</code>.</li>
+  <li>The preview updates as you type and follows the editor as you scroll.</li>
+  <li>Images with relative paths, such as <code>![](images/diagram.png)</code>, load from the file's folder. Save a new file first so the preview knows where that folder is.</li>
+  <li>Clicking a link in the preview opens it in your web browser. Links to <code>#headings</code> jump within the preview.</li>
+  <li>The preview follows the system's light or dark appearance.</li>
+</ul>
+</section>
+
+<section id="tabs">
+<h2>Tabs and files</h2>
+<p>Every file opens as a tab in one window. Each tab has its own undo history and save state.</p>
+<table>
+  <tr><th>Command</th><th>Action</th></tr>
+  <tr><td><kbd>⌘T</kbd> or <code>:tabnew</code></td><td>New empty tab</td></tr>
+  <tr><td><code>:tabnew file</code>, <code>:tabe file</code>, <code>:e file</code></td><td>Open a file in a new tab. Relative paths start from the current file's folder, and <code>~</code> works. A name that doesn't exist yet creates the file.</td></tr>
+  <tr><td><kbd>gt</kbd> / <kbd>gT</kbd></td><td>Next / previous tab</td></tr>
+  <tr><td><code>{n}gt</code> or <code>:tabn {n}</code></td><td>Go to tab <i>n</i></td></tr>
+  <tr><td><code>:tabn</code> / <code>:tabp</code></td><td>Next / previous tab</td></tr>
+  <tr><td><code>:tabfirst</code> / <code>:tablast</code></td><td>First / last tab</td></tr>
+  <tr><td><code>:tabc</code> / <code>:tabc!</code></td><td>Close the tab (<code>!</code> discards unsaved changes)</td></tr>
+  <tr><td><kbd>⇧⌘]</kbd> / <kbd>⇧⌘[</kbd></td><td>Next / previous tab</td></tr>
+  <tr><td>Drag a tab out of the tab bar</td><td>Move it to its own window</td></tr>
+</table>
+</section>
+
+<section id="shortcuts">
+<h2>Mac shortcuts</h2>
+<table>
+  <tr><th>Shortcut</th><th>Action</th></tr>
+  <tr><td><kbd>⌘N</kbd> / <kbd>⌘T</kbd></td><td>New document / new tab</td></tr>
+  <tr><td><kbd>⌘O</kbd></td><td>Open a file</td></tr>
+  <tr><td><kbd>⌘S</kbd> / <kbd>⇧⌘S</kbd></td><td>Save / duplicate</td></tr>
+  <tr><td><kbd>⌘W</kbd></td><td>Close the tab</td></tr>
+  <tr><td><kbd>⌘C</kbd> / <kbd>⌘X</kbd> / <kbd>⌘V</kbd></td><td>Copy, cut and paste with the Mac clipboard</td></tr>
+  <tr><td><kbd>⌘1</kbd> / <kbd>⌘2</kbd> / <kbd>⌘3</kbd></td><td>Editor only / both / preview only</td></tr>
+  <tr><td><kbd>⇧⌘V</kbd></td><td>Turn Vim keys on or off</td></tr>
+  <tr><td><kbd>⌘=</kbd> / <kbd>⌘-</kbd> / <kbd>⌘0</kbd></td><td>Text size</td></tr>
+  <tr><td><kbd>⌘?</kbd></td><td>Open this help</td></tr>
+</table>
+<p>Earlier versions of a file are kept by macOS. Use <b>File ▸ Revert To</b> to browse them.</p>
+</section>
+
+<section id="modes">
+<h2>Modes</h2>
+<table>
+  <tr><th>Keys</th><th>Action</th></tr>
+  <tr><td><kbd>i</kbd> / <kbd>a</kbd></td><td>Insert before / after the cursor</td></tr>
+  <tr><td><kbd>I</kbd> / <kbd>A</kbd></td><td>Insert at the start / end of the line</td></tr>
+  <tr><td><kbd>o</kbd> / <kbd>O</kbd></td><td>Open a new line below / above</td></tr>
+  <tr><td><kbd>gi</kbd></td><td>Insert where you last stopped inserting</td></tr>
+  <tr><td><kbd>v</kbd> / <kbd>V</kbd> / <kbd>Ctrl-v</kbd></td><td>Visual: characters / lines / block</td></tr>
+  <tr><td><kbd>R</kbd></td><td>Replace mode (type over text)</td></tr>
+  <tr><td><kbd>:</kbd></td><td>Command line</td></tr>
+  <tr><td><kbd>Esc</kbd> or <kbd>Ctrl-[</kbd></td><td>Back to normal mode</td></tr>
+</table>
+<h3>In insert mode</h3>
+<table>
+  <tr><td><kbd>Ctrl-w</kbd> / <kbd>Ctrl-u</kbd></td><td>Delete the word / everything before the cursor</td></tr>
+  <tr><td><kbd>Ctrl-r {reg}</kbd></td><td>Insert the contents of a register</td></tr>
+  <tr><td><kbd>Ctrl-t</kbd> / <kbd>Ctrl-d</kbd></td><td>Indent / unindent the line</td></tr>
+</table>
+</section>
+
+<section id="motions">
+<h2>Moving around</h2>
+<p>Put a count in front of most motions, for example <code>5j</code> or <code>3w</code>.</p>
+<table>
+  <tr><th>Keys</th><th>Moves to</th></tr>
+  <tr><td><kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd></td><td>Left, down, up, right</td></tr>
+  <tr><td><kbd>gj</kbd> / <kbd>gk</kbd></td><td>Down / up one screen line in a wrapped line</td></tr>
+  <tr><td><kbd>w</kbd> <kbd>b</kbd> <kbd>e</kbd> <kbd>ge</kbd></td><td>Next word start, previous word start, word end, previous word end</td></tr>
+  <tr><td><kbd>W</kbd> <kbd>B</kbd> <kbd>E</kbd> <kbd>gE</kbd></td><td>The same, for words separated only by spaces</td></tr>
+  <tr><td><kbd>0</kbd> / <kbd>^</kbd> / <kbd>$</kbd></td><td>Line start / first non-blank / line end</td></tr>
+  <tr><td><kbd>gg</kbd> / <kbd>G</kbd> / <code>{n}G</code> / <code>:{n}</code></td><td>First line / last line / line <i>n</i></td></tr>
+  <tr><td><kbd>f{c}</kbd> <kbd>F{c}</kbd> <kbd>t{c}</kbd> <kbd>T{c}</kbd></td><td>To (or just before) character <i>c</i> on the line</td></tr>
+  <tr><td><kbd>;</kbd> / <kbd>,</kbd></td><td>Repeat the last <kbd>f</kbd>/<kbd>t</kbd> forward / backward</td></tr>
+  <tr><td><kbd>%</kbd></td><td>Matching bracket</td></tr>
+  <tr><td><kbd>{</kbd> / <kbd>}</kbd></td><td>Previous / next blank line (paragraph)</td></tr>
+  <tr><td><kbd>(</kbd> / <kbd>)</kbd></td><td>Previous / next sentence</td></tr>
+  <tr><td><kbd>H</kbd> <kbd>M</kbd> <kbd>L</kbd></td><td>Top, middle, bottom of the screen</td></tr>
+  <tr><td><kbd>Ctrl-d</kbd> / <kbd>Ctrl-u</kbd></td><td>Half a page down / up</td></tr>
+  <tr><td><kbd>Ctrl-f</kbd> / <kbd>Ctrl-b</kbd></td><td>A page down / up</td></tr>
+  <tr><td><kbd>Ctrl-e</kbd> / <kbd>Ctrl-y</kbd></td><td>Scroll one line without moving the cursor</td></tr>
+  <tr><td><kbd>zz</kbd> / <kbd>zt</kbd> / <kbd>zb</kbd></td><td>Scroll the cursor line to the middle / top / bottom</td></tr>
+</table>
+</section>
+
+<section id="editing">
+<h2>Editing</h2>
+<p>Operators combine with a motion or a text object: <code>dw</code> deletes a word, <code>c$</code> changes to the end of the line, <code>yip</code> copies a paragraph. Doubling an operator works on the whole line: <code>dd</code>, <code>cc</code>, <code>yy</code>, <code>&gt;&gt;</code>.</p>
+<table>
+  <tr><th>Operator</th><th>Action</th></tr>
+  <tr><td><kbd>d</kbd></td><td>Delete</td></tr>
+  <tr><td><kbd>c</kbd></td><td>Change (delete, then insert)</td></tr>
+  <tr><td><kbd>y</kbd></td><td>Yank (copy)</td></tr>
+  <tr><td><kbd>&gt;</kbd> / <kbd>&lt;</kbd></td><td>Indent / unindent</td></tr>
+  <tr><td><kbd>=</kbd></td><td>Re-indent</td></tr>
+  <tr><td><kbd>gu</kbd> / <kbd>gU</kbd> / <kbd>g~</kbd></td><td>Lowercase / uppercase / swap case</td></tr>
+  <tr><td><kbd>gq</kbd> / <kbd>gw</kbd></td><td>Rewrap lines to the text width (<code>:set tw=72</code>)</td></tr>
+  <tr><td><kbd>g?</kbd></td><td>ROT13</td></tr>
+</table>
+<table>
+  <tr><th>Keys</th><th>Action</th></tr>
+  <tr><td><kbd>x</kbd> / <kbd>X</kbd></td><td>Delete the character under / before the cursor</td></tr>
+  <tr><td><kbd>D</kbd> / <kbd>C</kbd> / <kbd>Y</kbd></td><td>Delete / change / yank to the end of the line</td></tr>
+  <tr><td><kbd>s</kbd> / <kbd>S</kbd></td><td>Change a character / the whole line</td></tr>
+  <tr><td><kbd>r{c}</kbd></td><td>Replace one character with <i>c</i></td></tr>
+  <tr><td><kbd>~</kbd></td><td>Swap the case of the character</td></tr>
+  <tr><td><kbd>J</kbd> / <kbd>gJ</kbd></td><td>Join lines (with / without a space)</td></tr>
+  <tr><td><kbd>p</kbd> / <kbd>P</kbd></td><td>Paste after / before the cursor</td></tr>
+  <tr><td><kbd>]p</kbd> / <kbd>[p</kbd></td><td>Paste and match the current indent</td></tr>
+  <tr><td><kbd>.</kbd></td><td>Repeat the last change</td></tr>
+  <tr><td><kbd>u</kbd> / <kbd>Ctrl-r</kbd></td><td>Undo / redo</td></tr>
+  <tr><td><kbd>Ctrl-a</kbd> / <kbd>Ctrl-x</kbd></td><td>Add to / subtract from the number under the cursor</td></tr>
+</table>
+</section>
+
+<section id="text-objects">
+<h2>Text objects</h2>
+<p>Use these after an operator or in visual mode. <code>i</code> means "inner" (just the contents) and <code>a</code> means "around" (including the brackets, quotes or surrounding space). Counts work, so <code>d2i(</code> deletes inside the second enclosing parentheses.</p>
+<table>
+  <tr><th>Object</th><th>Selects</th></tr>
+  <tr><td><code>iw</code> / <code>aw</code></td><td>A word</td></tr>
+  <tr><td><code>iW</code> / <code>aW</code></td><td>A space-separated word</td></tr>
+  <tr><td><code>ip</code> / <code>ap</code></td><td>A paragraph</td></tr>
+  <tr><td><code>i(</code> <code>i)</code> <code>ib</code></td><td>Inside parentheses</td></tr>
+  <tr><td><code>i[</code> / <code>i{</code> <code>iB</code> / <code>i&lt;</code></td><td>Inside square brackets / braces / angle brackets</td></tr>
+  <tr><td><code>i"</code> / <code>i'</code> / <code>i`</code></td><td>Inside quotes or backticks. <code>a"</code> also takes the space around them.</td></tr>
+  <tr><td><code>it</code> / <code>at</code></td><td>Inside / around an HTML tag pair</td></tr>
+</table>
+</section>
+
+<section id="visual">
+<h2>Visual mode</h2>
+<table>
+  <tr><th>Keys</th><th>Action</th></tr>
+  <tr><td><kbd>v</kbd> / <kbd>V</kbd> / <kbd>Ctrl-v</kbd></td><td>Select characters / lines / a block</td></tr>
+  <tr><td><kbd>o</kbd></td><td>Jump to the other end of the selection</td></tr>
+  <tr><td><kbd>gv</kbd></td><td>Select the last selection again</td></tr>
+  <tr><td><kbd>d</kbd> <kbd>c</kbd> <kbd>y</kbd> <kbd>&gt;</kbd> <kbd>&lt;</kbd> <kbd>u</kbd> <kbd>U</kbd> <kbd>~</kbd> <kbd>J</kbd></td><td>Apply to the selection</td></tr>
+  <tr><td><kbd>I</kbd> / <kbd>A</kbd> in block mode</td><td>Insert or append on every selected line</td></tr>
+  <tr><td><kbd>:</kbd></td><td>Run an ex command on the selected lines (<code>:'&lt;,'&gt;</code>)</td></tr>
+  <tr><td><kbd>gn</kbd></td><td>Select the next search match (<code>cgn</code> then <kbd>.</kbd> changes matches one by one)</td></tr>
+</table>
+</section>
+
+<section id="registers">
+<h2>Registers and macros</h2>
+<table>
+  <tr><th>Keys</th><th>Action</th></tr>
+  <tr><td><code>"a</code> … <code>"z</code></td><td>Use a named register for the next delete, yank or paste: <code>"ayy</code>, <code>"ap</code></td></tr>
+  <tr><td><code>"A</code> … <code>"Z</code></td><td>Append to a named register</td></tr>
+  <tr><td><code>"0</code></td><td>The last yank</td></tr>
+  <tr><td><code>"_</code></td><td>The black hole register (delete without saving the text)</td></tr>
+  <tr><td><code>:reg</code></td><td>Show the registers</td></tr>
+  <tr><td><kbd>q{reg}</kbd> … <kbd>q</kbd></td><td>Record a macro into a register</td></tr>
+  <tr><td><kbd>@{reg}</kbd> / <kbd>@@</kbd></td><td>Play a macro / play the last one again. Counts work: <code>10@a</code>.</td></tr>
+</table>
+<p>Vim registers are separate from the Mac clipboard. Use <kbd>⌘C</kbd> and <kbd>⌘V</kbd> to copy and paste between apps.</p>
+</section>
+
+<section id="marks">
+<h2>Marks and jumps</h2>
+<table>
+  <tr><th>Keys</th><th>Action</th></tr>
+  <tr><td><kbd>m{a-z}</kbd></td><td>Set a mark</td></tr>
+  <tr><td><kbd>'{a-z}</kbd> / <kbd>`{a-z}</kbd></td><td>Go to the mark's line / exact position</td></tr>
+  <tr><td><kbd>''</kbd></td><td>Back to the position before the last jump</td></tr>
+  <tr><td><kbd>Ctrl-o</kbd> / <kbd>Ctrl-i</kbd></td><td>Older / newer position in the jump list</td></tr>
+  <tr><td><code>:marks</code> / <code>:delm a</code></td><td>List marks / delete a mark</td></tr>
+</table>
+</section>
+
+<section id="search">
+<h2>Search</h2>
+<table>
+  <tr><th>Keys</th><th>Action</th></tr>
+  <tr><td><code>/pattern</code> / <code>?pattern</code></td><td>Search forward / backward</td></tr>
+  <tr><td><kbd>n</kbd> / <kbd>N</kbd></td><td>Next / previous match</td></tr>
+  <tr><td><kbd>*</kbd> / <kbd>#</kbd></td><td>Search for the whole word under the cursor, forward / backward</td></tr>
+  <tr><td><kbd>g*</kbd> / <kbd>g#</kbd></td><td>The same, matching inside longer words too</td></tr>
+  <tr><td><code>d/pattern</code></td><td>Delete up to the next match (works with any operator)</td></tr>
+  <tr><td><code>:noh</code></td><td>Clear the search highlight</td></tr>
+</table>
+<h3>Pattern syntax</h3>
+<p>Patterns use Vim's rules, not JavaScript's. Most punctuation is literal, so <code>/(</code>, <code>/a+b</code> and <code>/{x}</code> find exactly that text.</p>
+<table>
+  <tr><th>Pattern</th><th>Matches</th></tr>
+  <tr><td><code>.</code> <code>*</code> <code>^</code> <code>$</code> <code>[abc]</code> <code>[^0-9]</code></td><td>Any character, zero or more, line start, line end, a character class</td></tr>
+  <tr><td><code>\+</code> / <code>\?</code> or <code>\=</code></td><td>One or more / zero or one</td></tr>
+  <tr><td><code>\{n,m}</code> / <code>\{-n,m}</code></td><td>Between <i>n</i> and <i>m</i> times / as few as possible</td></tr>
+  <tr><td><code>\(…\)</code> / <code>\%(…\)</code></td><td>Group (captured as <code>\1</code>) / group without capture</td></tr>
+  <tr><td><code>\|</code></td><td>Or</td></tr>
+  <tr><td><code>\&lt;</code> / <code>\&gt;</code></td><td>Start / end of a word</td></tr>
+  <tr><td><code>\s</code> <code>\S</code> <code>\d</code> <code>\w</code> <code>\a</code> <code>\l</code> <code>\u</code> <code>\x</code></td><td>Space or tab, non-space, digit, word character, letter, lowercase, uppercase, hex digit</td></tr>
+  <tr><td><code>\_s</code> / <code>\n</code></td><td>Space including line breaks / a line break</td></tr>
+  <tr><td><code>[[:alpha:]]</code> <code>[[:digit:]]</code> …</td><td>POSIX character classes</td></tr>
+  <tr><td><code>\zs</code> / <code>\ze</code></td><td>Start / end the match here: <code>/foo\zsbar</code> finds <i>bar</i> after <i>foo</i></td></tr>
+  <tr><td><code>\v</code> / <code>\V</code></td><td>Very magic (every symbol is special, like most regex engines) / very nomagic (everything literal)</td></tr>
+  <tr><td><code>\c</code> / <code>\C</code></td><td>Ignore case / match case for this pattern</td></tr>
+</table>
+<div class="note">Searches match case by default, as in Vim. <code>:set ic</code> ignores case. <code>:set ic scs</code> (smart case) ignores case unless the pattern has a capital letter. Put either in your <a href="#vimrc">startup file</a> to keep it.</div>
+</section>
+
+<section id="substitute">
+<h2>Substitute and :g</h2>
+<table>
+  <tr><th>Command</th><th>Action</th></tr>
+  <tr><td><code>:s/old/new/</code></td><td>Replace the first match on the current line</td></tr>
+  <tr><td><code>:s/old/new/g</code></td><td>Replace every match on the line</td></tr>
+  <tr><td><code>:%s/old/new/g</code></td><td>Replace in the whole file</td></tr>
+  <tr><td><code>:%s/old/new/gc</code></td><td>Ask before each replacement (<kbd>y</kbd> yes, <kbd>n</kbd> no, <kbd>a</kbd> all, <kbd>q</kbd> quit)</td></tr>
+  <tr><td><code>:'&lt;,'&gt;s/…/…/</code></td><td>Replace in the visual selection</td></tr>
+  <tr><td><code>:s#/usr#/opt#</code></td><td>Any punctuation can separate the parts</td></tr>
+  <tr><td><code>:g/pattern/d</code></td><td>Delete every line that matches</td></tr>
+  <tr><td><code>:v/pattern/d</code> or <code>:g!/…/d</code></td><td>Delete every line that doesn't match</td></tr>
+  <tr><td><code>:g/pattern/normal A;</code></td><td>Run normal-mode keys on every matching line</td></tr>
+  <tr><td><code>:sort</code> / <code>:sort!</code> / <code>:sort u</code> / <code>:sort n</code></td><td>Sort lines / reversed / unique / by number</td></tr>
+</table>
+<h3>In the replacement</h3>
+<table>
+  <tr><td><code>&amp;</code> or <code>\0</code></td><td>The whole match</td></tr>
+  <tr><td><code>\1</code> … <code>\9</code></td><td>A captured group</td></tr>
+  <tr><td><code>\r</code> / <code>\t</code></td><td>A new line / a tab</td></tr>
+  <tr><td><code>\u</code> / <code>\l</code></td><td>Uppercase / lowercase the next character</td></tr>
+  <tr><td><code>\U</code> / <code>\L</code> … <code>\e</code></td><td>Uppercase / lowercase until <code>\e</code></td></tr>
+</table>
+<p>Example: <code>:%s/\(\w\+\) \(\w\+\)/\2 \1/</code> swaps the first two words of every line.</p>
+</section>
+
+<section id="ex">
+<h2>Ex commands</h2>
+<p>Most commands take a range: <code>:5</code> (line 5), <code>:2,8</code>, <code>:.,$</code> (here to the end), <code>:%</code> (every line), <code>:'a,'b</code> (between marks) or <code>:.+1</code>.</p>
+<table>
+  <tr><th>Command</th><th>Action</th></tr>
+  <tr><td><code>:w</code></td><td>Save</td></tr>
+  <tr><td><code>:wq</code> / <code>:x</code></td><td>Save and close</td></tr>
+  <tr><td><code>:q</code> / <code>:q!</code></td><td>Close (refuses with unsaved changes) / close and discard changes</td></tr>
+  <tr><td><code>:e file</code> / <code>:tabe file</code></td><td>Open a file in a new tab</td></tr>
+  <tr><td><code>:d</code> / <code>:y</code> / <code>:pu</code></td><td>Delete / yank / put lines</td></tr>
+  <tr><td><code>:m {address}</code></td><td>Move lines: <code>:m0</code> to the top, <code>:m$</code> to the end, <code>:m+1</code> down one</td></tr>
+  <tr><td><code>:t {address}</code> / <code>:co</code></td><td>Copy lines: <code>:t.</code> duplicates the current line</td></tr>
+  <tr><td><code>:&gt;</code> / <code>:&lt;</code></td><td>Indent / unindent lines</td></tr>
+  <tr><td><code>:j</code></td><td>Join lines</td></tr>
+  <tr><td><code>:normal keys</code></td><td>Run normal-mode keys on each line of the range</td></tr>
+  <tr><td><code>:u</code> / <code>:red</code></td><td>Undo / redo</td></tr>
+  <tr><td><code>:set option</code></td><td>Change an option, for example <code>:set ic</code>, <code>:set noic</code>, <code>:set tw=80</code></td></tr>
+  <tr><td><code>:map</code>, <code>:nnoremap</code>, <code>:inoremap</code>, <code>:vnoremap</code> …</td><td>Make key mappings, for example <code>:inoremap jk &lt;Esc&gt;</code></td></tr>
+  <tr><td><code>:preview</code></td><td>Show or hide the preview</td></tr>
+  <tr><td><code>:help</code> / <code>:help topic</code></td><td>Open this help, at a topic if you give one</td></tr>
+</table>
+<h3>Options</h3>
+<table>
+  <tr><td><code>ignorecase</code> (<code>ic</code>)</td><td>Searches ignore case. Off by default.</td></tr>
+  <tr><td><code>smartcase</code> (<code>scs</code>)</td><td>With <code>ic</code> on, a capital letter in the pattern makes the search match case.</td></tr>
+  <tr><td><code>textwidth</code> (<code>tw</code>)</td><td>Line width for <kbd>gq</kbd>. Default 80.</td></tr>
+</table>
+</section>
+
+<section id="vimrc">
+<h2>Startup file (~/.vimmarkdownrc)</h2>
+<p>VimMarkdown runs the ex commands in <code>~/.vimmarkdownrc</code> every time it opens a file, like a <code>.vimrc</code>. Put one command per line. Lines that start with <code>"</code> are comments. For example:</p>
+<pre>" Smart-case searching
+set ignorecase
+set smartcase
+" Leave insert mode with jk
+inoremap jk &lt;Esc&gt;
+" Move by screen line in wrapped text
+nnoremap j gj
+nnoremap k gk</pre>
+<p>Create it in Terminal with <code>open -e ~/.vimmarkdownrc</code> after <code>touch ~/.vimmarkdownrc</code>, or open it in VimMarkdown with <code>:e ~/.vimmarkdownrc</code>. Changes take effect in newly opened tabs.</p>
+<div class="note">Only commands that VimMarkdown understands work here. A line it doesn't recognise is skipped, and the rest still run.</div>
+</section>
+
+<section id="whats-new">
+<h2>What's new</h2>
+<h3>Version 1.1</h3>
+<ul>
+  <li>Searching for punctuation such as <code>/(</code> works. Search, <code>:s</code> and <code>:g</code> now use Vim's pattern rules.</li>
+  <li>Searches match case by default, as in Vim. Use <code>:set ic</code> or <code>:set ic scs</code> to change this.</li>
+  <li>New commands: <code>:m</code>, <code>:t</code>, <code>:co</code>, <code>:&gt;</code>, <code>:&lt;</code> and <code>:help</code>.</li>
+  <li>New startup file: <code>~/.vimmarkdownrc</code>.</li>
+  <li>This Help window (<kbd>⌘?</kbd>).</li>
+  <li>Fixes: <kbd>P</kbd> leaves the cursor in the right place, <code>a"</code> takes the space around the quotes, <code>dG</code> on the last lines no longer leaves an empty line, the <code>it</code>/<code>at</code> tag objects work, and counts work on bracket objects like <code>d2i(</code>.</li>
+</ul>
+<h3>Version 1.0</h3>
+<ul>
+  <li>First release: Vim editing, live Markdown preview, three layouts and tabs.</li>
+</ul>
+</section>
+
+<section id="troubleshooting">
+<h2>Troubleshooting</h2>
+<ul>
+  <li><b>A search doesn't find text you can see.</b> Searches match case by default. Try <code>:set ic</code>, or add <code>\c</code> to the pattern. Remember that <code>\+</code>, <code>\|</code> and <code>\(</code> need a backslash, unless you start the pattern with <code>\v</code>.</li>
+  <li><b>Keys type letters instead of running commands.</b> You are in insert mode. Press <kbd>Esc</kbd>. If the mode never changes, Vim keys may be off: press <kbd>⇧⌘V</kbd>.</li>
+  <li><b><code>:q</code> says there are unsaved changes.</b> Save with <code>:w</code>, or close without saving with <code>:q!</code>.</li>
+  <li><b>An image doesn't show in the preview.</b> Check the path is relative to the file's folder, and save a new file first.</li>
+  <li><b>A setting in ~/.vimmarkdownrc does nothing.</b> Open a new tab to load it again, and check that the command works when you type it after <code>:</code>.</li>
+</ul>
+<p>Not supported yet: Vim lookaround patterns (<code>\@=</code>, <code>\@!</code>, <code>\@&lt;=</code>), <code>~</code> in search patterns, split windows (<code>:split</code>), and folding commands.</p>
+</section>
+
+<p id="empty">Nothing in the help matches your search.</p>
+</div>
+</main>
+<script>
+(() => {
+  const main = document.querySelector("main");
+  const filter = document.getElementById("filter");
+  const sections = [...document.querySelectorAll("section")];
+  const links = [...document.querySelectorAll("nav a")];
+  const aliases = {
+    "": "getting-started", start: "getting-started", intro: "getting-started",
+    preview: "preview", markdown: "preview", layout: "layout", split: "layout",
+    tab: "tabs", tabs: "tabs", files: "tabs", file: "tabs", open: "tabs",
+    keys: "shortcuts", shortcuts: "shortcuts", mac: "shortcuts",
+    mode: "modes", modes: "modes", insert: "modes",
+    motion: "motions", motions: "motions", move: "motions", movement: "motions",
+    edit: "editing", editing: "editing", operator: "editing", operators: "editing",
+    "text-objects": "text-objects", textobjects: "text-objects", objects: "text-objects", object: "text-objects",
+    visual: "visual", block: "visual",
+    registers: "registers", register: "registers", reg: "registers", macro: "registers", macros: "registers",
+    marks: "marks", mark: "marks", jumps: "marks",
+    search: "search", regex: "search", pattern: "search", patterns: "search", "/": "search",
+    s: "substitute", substitute: "substitute", replace: "substitute", g: "substitute", global: "substitute", sort: "substitute",
+    ex: "ex", commands: "ex", ":": "ex", set: "ex", options: "ex", map: "ex", m: "ex", t: "ex",
+    vimrc: "vimrc", rc: "vimrc", startup: "vimrc", ".vimmarkdownrc": "vimrc",
+    new: "whats-new", "whats-new": "whats-new", release: "whats-new", "release-notes": "whats-new", version: "whats-new",
+    troubleshooting: "troubleshooting", problems: "troubleshooting", help: "getting-started",
+  };
+
+  function clearFilter() {
+    filter.value = "";
+    applyFilter("");
+  }
+
+  function applyFilter(q) {
+    q = q.trim().toLowerCase();
+    let any = false;
+    for (const sec of sections) {
+      const rows = [...sec.querySelectorAll("tr, li")];
+      const titleHit = !q || sec.querySelector("h2").textContent.toLowerCase().includes(q);
+      let secHit = titleHit;
+      for (const r of rows) {
+        const hit = !!q && r.textContent.toLowerCase().includes(q);
+        r.classList.toggle("hit", hit);
+        if (hit) secHit = true;
+      }
+      // Inside a matching section, show only the matching table rows (all of them if the title matched).
+      for (const r of rows) {
+        if (r.tagName === "TR" && r.querySelector("td")) r.classList.toggle("hidden", !!q && !titleHit && !r.classList.contains("hit"));
+      }
+      if (!secHit && q && sec.textContent.toLowerCase().includes(q)) secHit = true;
+      sec.classList.toggle("hidden", !secHit);
+      links.find(a => a.hash === "#" + sec.id)?.classList.toggle("hidden", !secHit);
+      if (secHit) any = true;
+    }
+    document.getElementById("empty").style.display = any ? "none" : "block";
+    for (const g of document.querySelectorAll("nav .group")) {
+      let el = g.nextElementSibling, vis = false;
+      while (el && el.tagName === "A") { if (!el.classList.contains("hidden")) vis = true; el = el.nextElementSibling; }
+      g.style.display = vis ? "" : "none";
+    }
+    if (q) { main.scrollTop = 0; markActive(null); }
+  }
+
+  function show(id) {
+    const el = document.getElementById(id);
+    if (!el) return false;
+    main.scrollTop = el.offsetTop - 8;
+    markActive(id);
+    return true;
+  }
+
+  function markActive(id) {
+    for (const a of links) a.classList.toggle("active", a.hash === "#" + id);
+  }
+
+  // Called by the app for :help {topic} and Help menu items.
+  window.goTopic = (topic) => {
+    clearFilter();
+    const t = String(topic || "").trim().replace(/^:/, "").toLowerCase();
+    if (!t) { main.scrollTop = 0; markActive(sections[0].id); return; }
+    const id = aliases[t] || (document.getElementById(t) ? t : null);
+    if (id) { show(id); return; }
+    filter.value = t;
+    applyFilter(t);
+  };
+
+  filter.addEventListener("input", () => applyFilter(filter.value));
+  filter.addEventListener("keydown", (e) => { if (e.key === "Escape") clearFilter(); });
+  for (const a of links) a.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (filter.value) clearFilter();
+    show(a.hash.slice(1));
+  });
+  document.querySelectorAll('.content a[href^="#"]').forEach(a => a.addEventListener("click", (e) => {
+    e.preventDefault(); clearFilter(); show(a.getAttribute("href").slice(1));
+  }));
+  main.addEventListener("scroll", () => {
+    if (filter.value) return;
+    let cur = sections[0];
+    for (const s of sections) if (s.offsetTop - 30 <= main.scrollTop) cur = s;
+    markActive(cur.id);
+  }, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey && e.key === "f") || (e.key === "/" && document.activeElement !== filter)) {
+      e.preventDefault(); filter.focus(); filter.select();
+    }
+  });
+
+  if (location.hash.length > 1) window.goTopic(decodeURIComponent(location.hash.slice(1)));
+  else markActive(sections[0].id);
+})();
+</script>
+</body>
+</html>

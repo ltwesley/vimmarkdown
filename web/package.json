@@ -1,0 +1,26 @@
+{
+  "name": "vimmarkdown-web",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/vim.test.mjs"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6",
+    "@codemirror/lang-markdown": "^6",
+    "@codemirror/language": "^6",
+    "@codemirror/language-data": "^6",
+    "@codemirror/search": "^6",
+    "@codemirror/state": "^6",
+    "@codemirror/theme-one-dark": "^6",
+    "@codemirror/view": "^6",
+    "@replit/codemirror-vim": "6.4.0",
+    "highlight.js": "^11",
+    "markdown-it": "^14",
+    "markdown-it-task-lists": "^2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24",
+    "puppeteer-core": "^24"
+  }
+}

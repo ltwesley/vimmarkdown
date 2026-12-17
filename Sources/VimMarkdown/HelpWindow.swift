@@ -1,0 +1,69 @@
+import AppKit
+import WebKit
+
+/// The Help window: one shared window showing Resources/web/help.html.
+/// Opened from the Help menu (⌘?) and by `:help [topic]` in the editor.
+@MainActor
+final class HelpWindowController: NSWindowController, WKNavigationDelegate {
+    static let shared = HelpWindowController()
+
+    private let webView = WKWebView()
+    private var loaded = false
+    private var pendingTopic: String?
+
+    private init() {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 920, height: 680),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                              backing: .buffered, defer: false)
+        window.title = "VimMarkdown Help"
+        window.tabbingMode = .disallowed
+        window.isReleasedWhenClosed = false
+        window.minSize = NSSize(width: 560, height: 360)
+        window.contentView = webView
+        window.center()
+        window.setFrameAutosaveName("VimMarkdownHelp")
+        super.init(window: window)
+        webView.navigationDelegate = self
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    /// Shows the help, optionally at a topic (a section name, alias or search text).
+    func show(topic: String? = nil) {
+        let topic = topic?.trimmingCharacters(in: .whitespaces) ?? ""
+        if !loaded {
+            pendingTopic = topic
+            if webView.url == nil,
+               let page = Bundle.main.url(forResource: "help", withExtension: "html", subdirectory: "web") {
+                webView.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
+            }
+        } else {
+            go(to: topic)
+        }
+        showWindow(nil)
+        window?.makeKeyAndOrderFront(nil)
+    }
+
+    private func go(to topic: String) {
+        guard let data = try? JSONSerialization.data(withJSONObject: [topic]),
+              let json = String(data: data, encoding: .utf8) else { return }
+        webView.evaluateJavaScript("window.goTopic(\(json)[0])", completionHandler: nil)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        loaded = true
+        go(to: pendingTopic ?? "")
+        pendingTopic = nil
+    }
+
+    /// Web links open in the default browser; the help page itself stays in the window.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if let url = navigationAction.request.url, !url.isFileURL {
+            NSWorkspace.shared.open(url)
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+}
