@@ -128,6 +128,13 @@ struct WebEditor: NSViewRepresentable {
             guard text != lastText else { return }
             lastText = text
             parent.text = text
+            // SwiftUI records an undo step holding a full copy of the old text for every change
+            // made through the document binding, so the document's undo stack grew by one copy
+            // of the file each time typing paused. The editor keeps its own undo history (u,
+            // Ctrl-R, ⌘Z), so drop those copies; the document still counts as edited.
+            DispatchQueue.main.async { [weak controller = parent.controller] in
+                controller?.dropDocumentUndo()
+            }
         }
 
         // Never navigate away from the editor page; open links externally instead.

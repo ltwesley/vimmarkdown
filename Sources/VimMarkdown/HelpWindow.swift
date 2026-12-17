@@ -4,10 +4,10 @@ import WebKit
 /// The Help window: one shared window showing Resources/web/help.html.
 /// Opened from the Help menu (⌘?) and by `:help [topic]` in the editor.
 @MainActor
-final class HelpWindowController: NSWindowController, WKNavigationDelegate {
+final class HelpWindowController: NSWindowController, WKNavigationDelegate, NSWindowDelegate {
     static let shared = HelpWindowController()
 
-    private let webView = WKWebView()
+    private var webView: WKWebView?
     private var loaded = false
     private var pendingTopic: String?
 
@@ -19,11 +19,10 @@ final class HelpWindowController: NSWindowController, WKNavigationDelegate {
         window.tabbingMode = .disallowed
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 560, height: 360)
-        window.contentView = webView
         window.center()
         window.setFrameAutosaveName("VimMarkdownHelp")
         super.init(window: window)
-        webView.navigationDelegate = self
+        window.delegate = self
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
@@ -31,20 +30,24 @@ final class HelpWindowController: NSWindowController, WKNavigationDelegate {
     /// Shows the help, optionally at a topic (a section name, alias or search text).
     func show(topic: String? = nil) {
         let topic = topic?.trimmingCharacters(in: .whitespaces) ?? ""
-        if !loaded {
+        if let webView, loaded {
+            go(to: topic, in: webView)
+        } else if webView == nil,
+                  let page = Bundle.main.url(forResource: "help", withExtension: "html", subdirectory: "web") {
             pendingTopic = topic
-            if webView.url == nil,
-               let page = Bundle.main.url(forResource: "help", withExtension: "html", subdirectory: "web") {
-                webView.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
-            }
+            let webView = WKWebView()
+            webView.navigationDelegate = self
+            window?.contentView = webView
+            self.webView = webView
+            webView.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
         } else {
-            go(to: topic)
+            pendingTopic = topic
         }
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
     }
 
-    private func go(to topic: String) {
+    private func go(to topic: String, in webView: WKWebView) {
         guard let data = try? JSONSerialization.data(withJSONObject: [topic]),
               let json = String(data: data, encoding: .utf8) else { return }
         webView.evaluateJavaScript("window.goTopic(\(json)[0])", completionHandler: nil)
@@ -52,7 +55,17 @@ final class HelpWindowController: NSWindowController, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
-        go(to: pendingTopic ?? "")
+        go(to: pendingTopic ?? "", in: webView)
+        pendingTopic = nil
+    }
+
+    /// Closing the window frees its web view (and the web process behind it); it is made
+    /// again the next time Help is opened.
+    func windowWillClose(_ notification: Notification) {
+        webView?.navigationDelegate = nil
+        webView = nil
+        window?.contentView = nil
+        loaded = false
         pendingTopic = nil
     }
 

@@ -62,13 +62,6 @@ const md = new MarkdownIt({
   }
 }).use(taskLists, { enabled: false, label: true });
 
-// Tag block tokens with their source line so the preview can follow the editor.
-md.core.ruler.push("source_lines", (state) => {
-  for (const t of state.tokens) {
-    if (t.map && t.level === 0 && t.nesting !== -1) t.attrSet("data-line", String(t.map[0]));
-  }
-});
-
 // Resolve relative image paths against the document's folder.
 const defaultImage = md.renderer.rules.image;
 md.renderer.rules.image = (tokens, idx, opts, env, self) => {
@@ -77,19 +70,107 @@ md.renderer.rules.image = (tokens, idx, opts, env, self) => {
   if (baseURL && src && !/^[a-z][a-z0-9+.-]*:/i.test(src) && !src.startsWith("/")) {
     try { t.attrSet("src", new URL(src, baseURL).href); } catch (_) {}
   }
+  t.attrSet("loading", "lazy");
+  t.attrSet("decoding", "async");
   return defaultImage(tokens, idx, opts, env, self);
 };
 
 let renderTimer = null;
+let previewDirty = true;    // the preview doesn't show the current text
+let releaseTimer = null;
 function scheduleRender() {
   clearTimeout(renderTimer);
   renderTimer = setTimeout(renderPreview, 120);
 }
 function renderPreview() {
-  if (layout === "editor") return;
-  previewEl.innerHTML = md.render(view.state.doc.toString());
+  clearTimeout(renderTimer);
+  // Hidden tabs and the editor-only layout skip rendering until the preview is seen again.
+  if (layout === "editor" || document.hidden) { previewDirty = true; return; }
+  previewDirty = false;
+  patchPreview(view.state.doc.toString());
   syncPreviewScroll();
 }
+
+// The preview is kept as one entry per top-level Markdown block (heading, paragraph, list,
+// table, code block, ...): its HTML and the DOM nodes made from it. On each update only the
+// blocks whose HTML changed get new DOM nodes; the rest are kept as they are, so images and
+// highlighted code aren't rebuilt. Rebuilding the whole preview on every pause in typing
+// made the web process grow by more than 100 MB over a few minutes of typing.
+let blocks = [];   // [{ html, nodes: Node[] }]
+function clearPreview() {
+  previewEl.textContent = "";
+  blocks = [];
+}
+function parseBlocks(src) {
+  const env = {};
+  const tokens = md.parse(src, env);
+  const out = [];
+  for (let i = 0; i < tokens.length;) {
+    let j = i;
+    if (tokens[i].nesting === 1) {
+      for (let depth = 0; j < tokens.length; j++) { depth += tokens[j].nesting; if (depth === 0) break; }
+    }
+    const slice = tokens.slice(i, j + 1);
+    out.push({ line: slice[0].map ? slice[0].map[0] : null, html: md.renderer.render(slice, md.options, env) });
+    i = j + 1;
+  }
+  return out;
+}
+function setLine(nodes, line) {
+  const el = nodes.find((n) => n.nodeType === 1);
+  if (el && line !== null && el.getAttribute("data-line") !== String(line)) el.setAttribute("data-line", String(line));
+}
+function patchPreview(src) {
+  const next = parseBlocks(src);
+  let start = 0;
+  while (start < next.length && start < blocks.length && blocks[start].html === next[start].html) {
+    setLine(blocks[start].nodes, next[start].line);
+    start++;
+  }
+  let endN = next.length - 1, endC = blocks.length - 1;
+  while (endN >= start && endC >= start && blocks[endC].html === next[endN].html) {
+    setLine(blocks[endC].nodes, next[endN].line);
+    endN--; endC--;
+  }
+  // Insert before the first node of the first kept block after the changed run.
+  let ref = null;
+  for (let i = endC + 1; i < blocks.length && !ref; i++) ref = blocks[i].nodes[0] || null;
+  for (let i = start; i <= endC; i++) for (const n of blocks[i].nodes) n.remove();
+  const made = [];
+  if (endN >= start) {
+    const frag = document.createDocumentFragment();
+    const tpl = document.createElement("template");
+    for (let i = start; i <= endN; i++) {
+      tpl.innerHTML = next[i].html;
+      const nodes = Array.from(tpl.content.childNodes);
+      setLine(nodes, next[i].line);
+      for (const n of nodes) frag.appendChild(n);
+      made.push({ html: next[i].html, nodes });
+    }
+    previewEl.insertBefore(frag, ref);
+  }
+  blocks.splice(start, endC - start + 1, ...made);
+}
+
+// Free the preview of a tab that has been in the background for a while; it is rebuilt
+// as soon as the tab is shown again.
+let savedPreviewScroll = null;
+function releasePreview() {
+  if (!document.hidden || !previewEl.firstChild) return;
+  savedPreviewScroll = previewEl.scrollTop;
+  clearPreview();
+  previewDirty = true;
+}
+document.addEventListener("visibilitychange", () => {
+  clearTimeout(releaseTimer);
+  if (document.hidden) {
+    releaseTimer = setTimeout(releasePreview, 30000);
+  } else if (previewDirty) {
+    renderPreview();
+    if (savedPreviewScroll !== null && layout === "preview") previewEl.scrollTop = savedPreviewScroll;
+    savedPreviewScroll = null;
+  }
+});
 
 // ---------- editor ----------
 function themeFor(dark) { return dark ? oneDark : []; }
@@ -107,7 +188,7 @@ const updateListener = EditorView.updateListener.of((u) => {
     updateWordCount();
     if (!suppressChange) {
       clearTimeout(changeTimer);
-      changeTimer = setTimeout(flushChange, 150);
+      changeTimer = setTimeout(flushChange, 300);
     }
   }
   if (u.selectionSet || u.docChanged) updatePosition();
@@ -287,13 +368,25 @@ function updatePosition() {
   statusPos.textContent = `Ln ${line.number}, Col ${head - line.from + 1}`;
 }
 let wcTimer = null;
+function countWords(doc) {
+  let n = 0, inWord = false;
+  for (const it = doc.iter(); !it.next().done;) {
+    const s = it.value;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      const space = c === 32 || (c >= 9 && c <= 13) || c === 160 || c === 0x2028 || c === 0x2029 || c === 0x3000 || c === 0xfeff;
+      if (space) inWord = false;
+      else if (!inWord) { inWord = true; n++; }
+    }
+  }
+  return n;
+}
 function updateWordCount() {
   clearTimeout(wcTimer);
   wcTimer = setTimeout(() => {
-    const text = view.state.doc.toString();
-    const words = (text.match(/\S+/g) || []).length;
+    const words = countWords(view.state.doc);
     statusWords.textContent = `${words} word${words === 1 ? "" : "s"}`;
-  }, 200);
+  }, 300);
 }
 
 // ---------- scroll sync (editor -> preview) ----------
@@ -427,6 +520,7 @@ window.editorAPI = {
     layout = l;
     document.body.dataset.layout = l;
     if (l !== "editor") renderPreview();
+    else { clearPreview(); previewDirty = true; }
     if (l !== "preview") requestAnimationFrame(() => view.focus());
   },
   setVim(on) {
